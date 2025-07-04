@@ -73,3 +73,95 @@ Get help: [Post in our discussion board](https://github.com/orgs/skills/discussi
 &copy; 2024 GitHub &bull; [Code of Conduct](https://www.contributor-covenant.org/version/2/1/code_of_conduct/code_of_conduct.md) &bull; [MIT License](https://gh.io/mit)
 
 </footer>
+
+---
+
+## Markdown to Word Converter Web Application
+
+This is a simple Flask web application that allows you to upload a Markdown file (`.md`) and convert it into a Microsoft Word document (`.docx`), preserving formatting, including tables.
+
+### Features
+
+-   Upload Markdown files.
+-   Convert Markdown to DOCX using Pandoc.
+-   Download the converted Word document.
+-   Basic error handling.
+
+### Prerequisites
+
+-   Python 3.7+
+-   Pandoc: This application relies on Pandoc for the conversion. You need to have Pandoc installed and accessible in your system's PATH.
+    -   You can download Pandoc from [pandoc.org/installing.html](https://pandoc.org/installing.html).
+    -   On macOS with Homebrew: `brew install pandoc`
+    -   On Debian/Ubuntu: `sudo apt-get install pandoc`
+    -   On Windows: Use the installer from the Pandoc website.
+
+### Setup and Running the Application
+
+1.  **Clone the repository (or download the files):**
+    ```bash
+    git clone <repository-url>
+    cd <repository-directory>
+    ```
+
+2.  **Create a virtual environment (recommended):**
+    ```bash
+    python -m venv venv
+    ```
+    Activate the virtual environment:
+    -   On Windows:
+        ```bash
+        .\venv\Scripts\activate
+        ```
+    -   On macOS/Linux:
+        ```bash
+        source venv/bin/activate
+        ```
+
+3.  **Install dependencies:**
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+4.  **Run the Flask application:**
+    ```bash
+    python app.py
+    ```
+    The application will start, and you can access it by navigating to `http://127.0.0.1:5000` in your web browser.
+
+5.  **Using the application:**
+    -   Open your browser to `http://127.0.0.1:5000`.
+    -   Click "Choose File" and select your Markdown (`.md`) file.
+    -   Click "Convert and Download".
+    -   Your browser will download the converted `.docx` file.
+    -   If there's an error (e.g., Pandoc not found, invalid file type), a message will be displayed.
+
+### File Structure
+
+```
+.
+├── app.py                # Main Flask application
+├── requirements.txt      # Python dependencies
+├── templates/
+│   └── index.html        # HTML template for the upload page
+├── uploads/              # Temporary storage for uploaded MD files (auto-created, gitignored)
+├── outputs/              # Temporary storage for converted DOCX files (auto-created, gitignored)
+├── .gitignore            # Specifies intentionally untracked files that Git should ignore
+└── README.md             # This file
+```
+
+### How it Works
+
+The application uses the `pypandoc` library, which is a Python wrapper for Pandoc. When a Markdown file is uploaded:
+1. It's saved to the `uploads` directory with a unique name.
+2. `pypandoc.convert_file()` is called to instruct Pandoc to perform the conversion from Markdown to DOCX.
+3. The resulting `.docx` file is saved to the `outputs` directory.
+4. The user is then redirected to a URL that serves the converted file for download.
+5. Uploaded and generated files are stored temporarily and are not meant for permanent storage.
+
+The `extra_args=['--standalone']` option is used with `pypandoc` to ensure the DOCX file is self-contained.
+
+### Troubleshooting
+
+-   **Pandoc not found error**: Ensure Pandoc is correctly installed and its installation directory is added to your system's PATH environment variable. You can check by typing `pandoc --version` in your terminal.
+-   **File format issues**: While Pandoc is excellent, complex Markdown structures or highly specific styling might not always translate perfectly to DOCX. For best results, use standard Markdown syntax. Tables are generally well-supported.
