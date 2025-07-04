@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Document Parser</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='spinner.css') }}"> <!-- Add spinner CSS -->
+</head>
+<body>
+    <div class="container">
+        <h1>Word Document Parser</h1>
+        <form id="upload-form" enctype="multipart/form-data">
+            <label for="file-upload" class="custom-file-upload">
+                Choose Word File (.docx)
+            </label>
+            <input id="file-upload" type="file" name="file" accept=".docx">
+            <button type="submit">Parse Document</button>
+        </form>
+        <div id="loading" style="display:none;">
+            <div class="spinner"></div>
+            <p>Parsing...</p>
+        </div>
+        <div id="error-message" class="error-message" style="display:none;"></div>
+
+        <h2>Parsed Content:</h2>
+        <div id="tree-container">
+            <!-- Tree will be rendered here by JavaScript -->
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
