@@ -1,0 +1,112 @@
+body {
+    font-family: sans-serif;
+    margin: 0;
+    background-color: #f4f7f6; /* Light background for the page */
+}
+
+.kanban-board-container {
+    padding: 20px;
+    display: flex; /* Helps in centering if needed or managing overflow */
+    justify-content: center; /* Center the board if it's narrower than viewport */
+}
+
+.kanban-board {
+    display: flex;
+    gap: 15px; /* Space between columns */
+    background-color: #0079bf; /* Trello-like blue background */
+    padding: 15px;
+    border-radius: 5px;
+    min-height: 70vh; /* Minimum height */
+    width: fit-content; /* Adjust width to content */
+    max-width: 100%;
+    overflow-x: auto; /* Allow horizontal scrolling if many columns */
+}
+
+.kanban-column {
+    background-color: #ebecf0; /* Light grey for columns */
+    border-radius: 3px;
+    width: 270px; /* Fixed width for columns */
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0; /* Prevent columns from shrinking */
+}
+
+.column-title {
+    font-weight: bold;
+    padding: 8px 5px;
+    margin-bottom: 10px;
+    color: #172b4d; /* Darker text for titles */
+}
+
+.column-content {
+    flex-grow: 1; /* Allow content to fill column */
+    min-height: 50px; /* Min height for drop area visualization */
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* Space between cards */
+}
+
+.kanban-card {
+    background-color: #fff;
+    border-radius: 3px;
+    padding: 10px;
+    box-shadow: 0 1px 0 rgba(9,30,66,.25);
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+.kanban-card:hover {
+    background-color: #f4f5f7;
+}
+
+.card-title {
+    margin-bottom: 8px;
+    color: #172b4d;
+}
+
+.card-tags {
+    margin-bottom: 8px;
+}
+
+.card-tags .tag {
+    display: inline-block;
+    padding: 2px 6px;
+    font-size: 0.75em;
+    border-radius: 3px;
+    margin-right: 4px;
+    color: white;
+}
+
+.tag.urgent { background-color: #ff4d4d; }
+.tag.design { background-color: #52c41a; }
+.tag.backend { background-color: #1890ff; }
+.tag.frontend { background-color: #faad14; }
+.tag.devops { background-color: #722ed1; }
+
+
+.card-assignee {
+    font-size: 0.8em;
+    color: #5e6c84;
+}
+
+.add-card-button, .add-column-button {
+    padding: 8px;
+    color: #5e6c84; /* Subtler text color */
+    cursor: pointer;
+    border-radius: 3px;
+    margin-top: 8px; /* For add-card-button */
+}
+.add-column-button {
+    background-color: rgba(255, 255, 255, 0.24);
+    color: #fff;
+    min-width: 200px; /* Make it wider */
+    height: fit-content;
+}
+
+.add-card-button:hover, .add-column-button:hover {
+    background-color: rgba(9,30,66,.13);
+}
+.add-column-button:hover {
+    background-color: rgba(255, 255, 255, 0.32);
+}

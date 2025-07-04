@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ prototype_info.name }} - {{ super() }}{% endblock %}
+
+{% block header_title %}{{ prototype_info.name }}{% endblock %}
+
+{% block extra_css %}
+    {% for css_file in prototype_info.css_files %}
+        <link rel="stylesheet" href="{{ url_for('static', filename=css_file) }}">
+    {% endfor %}
+    <style>
+        /* Wrapper-specific styles, e.g., to ensure prototype content takes full width if needed */
+        /* Or to style the iframe container if we were using iframes */
+        .prototype-content-wrapper {
+            border: 1px solid #ddd;
+            margin-top: 15px;
+            padding: 1px; /* To contain margins of the included content if any */
+            background-color: #fff; /* Default background if prototype doesn't set its own */
+        }
+        /* Ensure body of prototype content doesn't inherit main.css body styles if it's a full HTML doc */
+        /* For included partials, this might not be necessary or might need adjustment */
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div style="margin-top:20px;">
+      <a href="{{ url_for('index') }}" class="back-link">&laquo; Back to List</a>
+    </div>
+
+    <div class="prototype-viewer">
+        {# Instead of an iframe, we directly include the prototype's HTML content #}
+        {# This allows its CSS to be applied correctly from the head #}
+        <div class="prototype-content-wrapper">
+            {% include prototype_info.template_file %}
+        </div>
+    </div>
+
+    <div style="margin-top:20px; margin-bottom: 20px;">
+        <h3>Description:</h3>
+        <p>{{ prototype_info.description }}</p>
+
+        {% if prototype_info.css_files %}
+        <h3>CSS Files Used:</h3>
+        <ul>
+            {% for css_file in prototype_info.css_files %}
+            <li>{{ css_file }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+{% endblock %}

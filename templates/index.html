@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{{ super() }} - Home{% endblock %}
+
+{% block content %}
+    <h2 class="text-center" style="margin-top: 20px; margin-bottom: 20px;">Available Web Application Interface Prototypes</h2>
+
+    {% if prototypes %}
+        <ul class="prototype-list">
+            {% for p_info in prototypes %}
+            <li>
+                <h3><a href="{{ url_for('show_prototype', prototype_id=p_info.id) }}">{{ p_info.name }}</a></h3>
+                <p>{{ p_info.description }}</p>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-center">No prototypes are currently available.</p>
+    {% endif %}
+{% endblock %}
