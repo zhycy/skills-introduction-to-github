@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word文档解析器 (DeepSeek)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f2f5;
+            color: #1c1e21;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 700px;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: #1877f2; /* Facebook Blue */
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        form {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #606770;
+        }
+        input[type="file"], textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        input[type="file"] {
+            padding: 5px; /* Fine tune for file input */
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        input[type="submit"] {
+            background-color: #1877f2;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 600;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        input[type="submit"]:hover {
+            background-color: #166fe5;
+        }
+        .section {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #f7f8fa; /* Lighter background for sections */
+            border: 1px solid #e9ebee;
+        }
+        .section h2 {
+            font-size: 18px;
+            color: #1c1e21;
+            margin-top: 0;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #dddfe2;
+            padding-bottom: 8px;
+        }
+        .error {
+            background-color: #ffebe8;
+            border: 1px solid #ffc6c0;
+            color: #c92a17;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            background-color: #f9f9f9;
+            padding: 12px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #333;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .filename-display {
+            font-size: 14px;
+            color: #606770;
+            margin-bottom: 15px;
+            padding: 8px;
+            background-color: #e9f2ff;
+            border-radius: 4px;
+            border: 1px solid #cce0ff;
+        }
+        /* Spinner CSS */
+        .spinner {
+            border: 4px solid #f3f3f3; /* Light grey */
+            border-top: 4px solid #1877f2; /* Blue */
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #loading-indicator p {
+             margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Word文档解析器 (DeepSeek驱动)</h1>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" id="uploadForm" enctype="multipart/form-data">
+            <div>
+                <label for="file">上传 .docx 文件:</label>
+                <input type="file" name="file" id="file" accept=".docx" required>
+            </div>
+            <div>
+                <label for="prompt">解析要求 (给AI的指令):</label>
+                <textarea name="prompt" id="prompt" placeholder="例如：请总结这个文档的主要内容，并提取关键信息。">{{ user_prompt if user_prompt else "请总结这个文档的主要内容，提取核心观点，并列出关键数据（如果有）。" }}</textarea>
+            </div>
+            <div>
+                <input type="submit" value="开始解析">
+            </div>
+        </form>
+
+        <div id="loading-indicator" style="display:none; text-align:center; margin: 20px 0;">
+            <p style="font-size: 16px; color: #1877f2;"><strong>正在处理您的文档，请稍候...</strong></p>
+            <div class="spinner"></div>
+        </div>
+
+        {% if filename and not error %}
+            <div class="filename-display">
+                已处理文件: <strong>{{ filename }}</strong>
+            </div>
+        {% endif %}
+
+        {% if result %}
+            <div class="section">
+                <h2>解析结果:</h2>
+                <pre>{{ result }}</pre>
+            </div>
+        {% endif %}
+
+        {% if extracted_text and not result %}
+            {# Only show extracted text if there was an API key error but text extraction worked #}
+            <div class="section">
+                <h2>提取的文本内容 (前500字符):</h2>
+                <pre>{{ extracted_text }}...</pre>
+                <p style="font-size:12px; color: #606770;"><i>文本已成功提取，但由于AI服务配置问题，未能进行分析。</i></p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const form = document.getElementById('uploadForm');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const fileInput = document.getElementById('file');
+
+        form.addEventListener('submit', function(event) {
+            // Basic check for file selection
+            if (fileInput.files.length === 0) {
+                // Optionally, show an error message near the file input or an alert
+                // alert("请先选择一个文件。");
+                // event.preventDefault(); // Stop form submission if no file
+                // For now, relying on 'required' attribute, but this is a JS hook point.
+                // If we preventDefault, we must also hide loadingIndicator if it was shown by other means
+                // return;
+            }
+            // Show loading indicator if form is valid so far (or rely on browser validation for 'required')
+            if (form.checkValidity()) { // checkValidity respects the 'required' attribute
+                 loadingIndicator.style.display = 'block';
+            }
+        });
+
+        // Hide loading indicator if the page is loaded with results or errors
+        // This handles cases like page refresh or back button navigation
+        window.addEventListener('load', function() {
+            const hasResult = {{ result|tojson|safe != 'null' and result|tojson|safe != '""' }};
+            const hasError = {{ error|tojson|safe != 'null' and error|tojson|safe != '""' }};
+            // console.log("HasResult:", hasResult, "HasError:", hasError);
+            // console.log("Result:", {{ result|tojson|safe }});
+            // console.log("Error:", {{ error|tojson|safe }});
+
+
+            if (hasResult || hasError) {
+                loadingIndicator.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
